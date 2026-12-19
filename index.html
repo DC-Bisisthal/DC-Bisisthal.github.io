@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DC Bisisthal</title>
+  <meta name="description" content="DC Bisisthal – Bisisthal, Muotathal SZ">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:title" content="DC Bisisthal">
+  <meta property="og:image" content="assets/logo-400.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <img src="assets/logo-400.png" alt="" width="36" height="50">
+      <span>DC Bisisthal</span>
+    </a>
+    <nav>
+      <a href="#ueber-uns">Über uns</a>
+      <a href="#anlaesse">Anlässe</a>
+      <a href="#galerie">Galerie</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="rays" aria-hidden="true"></div>
+      <img class="crest" src="assets/logo.png" alt="Wappen des DC Bisisthal: goldener Luchs auf hellem Grund unter den Buchstaben DCB" width="643" height="900">
+      <h1>DC Bisisthal</h1>
+      <p class="lead">Bisisthal · Muotathal SZ</p>
+    </section>
+
+    <section id="ueber-uns" class="band">
+      <div class="wrap">
+        <h2>Über uns</h2>
+        <p>Hier steht bald, wer wir sind, seit wann es uns gibt und was uns verbindet.</p>
+      </div>
+    </section>
+
+    <section id="anlaesse" class="band alt">
+      <div class="wrap">
+        <h2>Anlässe</h2>
+        <ul class="events">
+          <li><span class="date">Datum folgt</span><span>Nächster Anlass – Details folgen</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="galerie" class="band">
+      <div class="wrap wide">
+        <h2>Galerie</h2>
+        <div class="features">
+        <figure class="feature">
+          <img src="media/gruppe.jpg" alt="Gruppenfoto" loading="lazy">
+        </figure>
+        <figure class="feature">
+          <video controls preload="none" playsinline poster="media/video-poster.jpg">
+            <source src="media/video.mp4" type="video/mp4">
+          </video>
+        </figure>
+        </div>
+        <div class="gallery">
+          <a href="media/foto-01.jpg" class="g-item"><img src="media/foto-01.jpg" alt="Foto 1" loading="lazy"></a>
+          <a href="media/foto-02.jpg" class="g-item"><img src="media/foto-02.jpg" alt="Foto 2" loading="lazy"></a>
+          <a href="media/foto-03.jpg" class="g-item"><img src="media/foto-03.jpg" alt="Foto 3" loading="lazy"></a>
+          <a href="media/foto-04.jpg" class="g-item"><img src="media/foto-04.jpg" alt="Foto 4" loading="lazy"></a>
+          <a href="media/foto-05.jpg" class="g-item"><img src="media/foto-05.jpg" alt="Foto 5" loading="lazy"></a>
+          <a href="media/foto-06.jpg" class="g-item"><img src="media/foto-06.jpg" alt="Foto 6" loading="lazy"></a>
+          <a href="media/foto-07.jpg" class="g-item"><img src="media/foto-07.jpg" alt="Foto 7" loading="lazy"></a>
+          <a href="media/foto-08.jpg" class="g-item"><img src="media/foto-08.jpg" alt="Foto 8" loading="lazy"></a>
+          <a href="media/foto-09.jpg" class="g-item"><img src="media/foto-09.jpg" alt="Foto 9" loading="lazy"></a>
+          <a href="media/foto-10.jpg" class="g-item"><img src="media/foto-10.jpg" alt="Foto 10" loading="lazy"></a>
+          <a href="media/foto-11.jpg" class="g-item"><img src="media/foto-11.jpg" alt="Foto 11" loading="lazy"></a>
+          <a href="media/foto-12.jpg" class="g-item"><img style="object-position:center" src="media/foto-12.jpg" alt="Foto 12" loading="lazy"></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="kontakt" class="band alt">
+      <div class="wrap">
+        <h2>Kontakt</h2>
+        <p>DC Bisisthal<br>Bisisthal, Muotathal SZ</p>
+        <p><a href="mailto:info@example.ch">info@example.ch</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> DC Bisisthal</p>
+  </footer>
+  <dialog id="lightbox"><img alt=""><button type="button" aria-label="Schliessen">×</button></dialog>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();
+    const lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img');
+    document.querySelectorAll('.g-item, .feature > img').forEach(el => el.addEventListener('click', e => {
+      e.preventDefault(); lbImg.src = el.getAttribute('href') || el.src; lb.showModal();
+    }));
+    lb.addEventListener('click', () => lb.close());
+  </script>
+</body>
+</html>
