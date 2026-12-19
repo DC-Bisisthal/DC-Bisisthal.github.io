@@ -91,10 +91,11 @@
     return true;
   }
 
-  async function einrichten() {
+  async function einrichten(grund) {
     const t = h('input', { class: 'be-feld', required: true, autocomplete: 'off', placeholder: 'github_pat_…' });
     const p1 = h('input', { type: 'password', class: 'be-feld', required: true, minlength: 10, autocomplete: 'new-password' });
     const ok = await dialog('Bearbeiten einrichten', [
+      grund && h('p', { class: 'be-fehler' }, grund),
       h('p', {}, 'Einmalig: Füge einen GitHub-Zugangsschlüssel (Fine-grained Token mit «Contents: Read and write» nur für dieses Repository) ein und wähle ein Bearbeiten-Passwort mit mindestens 10 Zeichen.'),
       h('label', {}, 'GitHub-Token', t), h('label', {}, 'Neues Bearbeiten-Passwort', p1)], 'Einrichten');
     if (!ok) return false;
@@ -103,7 +104,9 @@
     try {
       await gh('');
       const z = await verschluesseln(token, p1.value);
-      await gh('/contents/zugang.json', { method: 'PUT', body: JSON.stringify({ message: 'Bearbeiten-Zugang eingerichtet', content: utf8b64(JSON.stringify(z, null, 2) + '\n'), branch: BRANCH }) });
+      let sha;
+      try { sha = (await gh('/contents/zugang.json?ref=' + BRANCH)).sha; } catch { /* noch nicht vorhanden */ }
+      await gh('/contents/zugang.json', { method: 'PUT', body: JSON.stringify({ message: 'Bearbeiten-Zugang eingerichtet', content: utf8b64(JSON.stringify(z, null, 2) + '\n'), branch: BRANCH, sha }) });
       sessionStorage.setItem('be-token', token); sessionStorage.setItem('be-pw', p1.value);
       meldung('');
       return true;
@@ -113,7 +116,7 @@
   // ---------- Daten laden ----------
   async function laden() {
     const r = await fetch(API + '/contents/' + DATEI + '?ref=' + BRANCH, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
-    if (r.status === 401) { sessionStorage.removeItem('be-token'); throw new Error('Der GitHub-Zugang ist abgelaufen oder ungültig. Bitte neu einrichten.'); }
+    if (r.status === 401) { sessionStorage.removeItem('be-token'); const e = new Error('Der GitHub-Zugang ist abgelaufen oder ungültig.'); e.abgelaufen = true; throw e; }
     if (!r.ok) throw new Error('Inhalt konnte nicht geladen werden (' + r.status + ').');
     daten = await r.json();
     daten.abschnitte ||= [];
@@ -287,7 +290,14 @@
     try {
       if (!(await anmelden(passwortAusLink))) return;
       meldung('Inhalt wird geladen …');
-      await laden();
+      try { await laden(); }
+      catch (e) {
+        if (!e.abgelaufen) throw e;
+        meldung('');
+        token = null;
+        if (!(await einrichten('Der GitHub-Token ist abgelaufen. Bitte einen neuen Token einfügen und das Passwort neu festlegen.'))) return;
+        await laden();
+      }
       meldung('');
     } catch (e) { meldung(e.message, 'fehler'); return; }
     document.body.classList.add('be-aktiv');
