@@ -67,7 +67,7 @@
 
   // ---------- Anmelden ----------
   async function anmelden(passwortAusLink) {
-    const gemerkt = sessionStorage.getItem('be-token');
+    const gemerkt = localStorage.getItem('be-token');
     if (gemerkt) { token = gemerkt; return true; }
     const r = await fetch('/zugang.json', { cache: 'no-store' });
     if (r.status === 404) return einrichten();
@@ -86,8 +86,8 @@
     }
     meldung('');
     if (!token) return false;
-    sessionStorage.setItem('be-token', token);
-    sessionStorage.setItem('be-pw', pw);
+    localStorage.setItem('be-token', token);
+    localStorage.setItem('be-pw', pw);
     return true;
   }
 
@@ -107,7 +107,7 @@
       let sha;
       try { sha = (await gh('/contents/zugang.json?ref=' + BRANCH)).sha; } catch { /* noch nicht vorhanden */ }
       await gh('/contents/zugang.json', { method: 'PUT', body: JSON.stringify({ message: 'Bearbeiten-Zugang eingerichtet', content: utf8b64(JSON.stringify(z, null, 2) + '\n'), branch: BRANCH, sha }) });
-      sessionStorage.setItem('be-token', token); sessionStorage.setItem('be-pw', p1.value);
+      localStorage.setItem('be-token', token); localStorage.setItem('be-pw', p1.value);
       meldung('');
       return true;
     } catch (e) { token = null; meldung('Einrichten fehlgeschlagen: ' + e.message, 'fehler'); return false; }
@@ -116,7 +116,7 @@
   // ---------- Daten laden ----------
   async function laden() {
     const r = await fetch(API + '/contents/' + DATEI + '?ref=' + BRANCH, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
-    if (r.status === 401) { sessionStorage.removeItem('be-token'); const e = new Error('Der GitHub-Zugang ist abgelaufen oder ungültig.'); e.abgelaufen = true; throw e; }
+    if (r.status === 401) { localStorage.removeItem('be-token'); const e = new Error('Der GitHub-Zugang ist abgelaufen oder ungültig.'); e.abgelaufen = true; throw e; }
     if (!r.ok) throw new Error('Inhalt konnte nicht geladen werden (' + r.status + ').');
     daten = await r.json();
     daten.abschnitte ||= [];
@@ -274,9 +274,9 @@
   }
 
   async function linkTeilen() {
-    const link = location.origin + '/#bearbeiten=' + encodeURIComponent(sessionStorage.getItem('be-pw') || '');
+    const link = location.origin + '/#bearbeiten=' + encodeURIComponent(localStorage.getItem('be-pw') || '');
     const feld = h('input', { class: 'be-feld', value: link, readonly: true, onfocus: e => e.target.select() });
-    await dialog('Link zum Bearbeiten', [h('p', {}, 'Wer diesen Link hat, kann die Website bearbeiten. Nur an Vereinsmitglieder weitergeben.'), feld], 'Fertig');
+    await dialog('Link für Mitglieder', [h('p', {}, 'Mit diesem Link kommt man ohne Passwort-Eingabe auf die Seite und kann bearbeiten. Nur an Vereinsmitglieder weitergeben.'), feld], 'Fertig');
   }
 
   function beenden() {
@@ -313,10 +313,46 @@
     zeichnen();
   }
 
-  const m = location.hash.match(/^#bearbeiten(?:=(.*))?$/);
-  if (m) {
-    history.replaceState(null, '', location.pathname);
-    starten(m[1] ? decodeURIComponent(m[1]) : null);
+  // ---------- Passwort-Sperre für die ganze Seite ----------
+  function freigeben() {
+    document.querySelector('.be-tor')?.remove();
+    document.documentElement.classList.remove('gesperrt');
+    if (!document.querySelector('.be-start')) document.body.append(
+      h('button', { type: 'button', class: 'be-btn be-primaer be-start', onclick: () => starten(null) }, '✎ Bearbeiten'));
   }
-  document.querySelectorAll('[data-bearbeiten]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); starten(null); }));
+
+  async function tor(passwortAusLink) {
+    if (localStorage.getItem('be-token')) return freigeben();
+    let zugang = null;
+    try { const r = await fetch('/zugang.json', { cache: 'no-store' }); if (r.ok) zugang = await r.json(); } catch {}
+    const pruefen = async pw => {
+      try { token = await entschluesseln(zugang, pw); } catch { return false; }
+      localStorage.setItem('be-token', token); localStorage.setItem('be-pw', pw);
+      return true;
+    };
+    if (zugang && passwortAusLink && await pruefen(passwortAusLink)) return freigeben();
+
+    const feld = h('input', { type: 'password', class: 'be-feld', autocomplete: 'current-password', required: true, placeholder: 'Passwort' });
+    const fehler = h('p', { class: 'be-fehler', hidden: true }, 'Passwort falsch.');
+    const knopf = h('button', { type: 'submit', class: 'be-btn be-primaer' }, zugang ? 'Eintreten' : 'Einrichten');
+    const form = h('form', { class: 'be-tor-box', onsubmit: async e => {
+      e.preventDefault();
+      if (!zugang) { if (await einrichten()) freigeben(); return; }
+      knopf.disabled = true; fehler.hidden = true;
+      const ok = await pruefen(feld.value);
+      knopf.disabled = false;
+      if (ok) freigeben(); else { fehler.hidden = false; feld.select(); }
+    } },
+      h('img', { src: 'assets/logo.webp', alt: '', width: 112, height: 157 }),
+      h('h1', {}, document.title),
+      zugang ? [h('p', {}, 'Bitte Passwort eingeben.'), feld, fehler]
+             : h('p', {}, 'Die Seite ist noch nicht eingerichtet. Beim ersten Mal braucht es einen GitHub-Token und ein neues Passwort.'),
+      knopf);
+    document.body.append(h('div', { class: 'be-tor' }, form));
+    if (zugang) feld.focus();
+  }
+
+  const m = location.hash.match(/^#bearbeiten(?:=(.*))?$/);
+  if (m) history.replaceState(null, '', location.pathname);
+  tor(m && m[1] ? decodeURIComponent(m[1]) : null);
 })();

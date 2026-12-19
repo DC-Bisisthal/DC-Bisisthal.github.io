@@ -139,3 +139,14 @@ nav { flex-wrap: wrap; justify-content: flex-end; }
 .be-dialog h3 { margin: 0 0 .75rem; font-family: Georgia, serif; color: var(--red-dark); }
 .be-dialog label { display: grid; gap: .3rem; margin-bottom: .75rem; font-weight: 600; font-size: .9rem; }
 .be-fehler { color: var(--red-dark); }
+
+/* Passwort-Sperre */
+html.gesperrt body > :not(.be-tor):not(.be-dialog):not(.be-meldung) { visibility: hidden; }
+.be-tor { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem; background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%); }
+.be-tor-box { display: grid; gap: .75rem; justify-items: center; width: min(360px, 100%); padding: 1.5rem; border-radius: 16px; background: var(--cream); box-shadow: 0 12px 40px rgba(0,0,0,.35); text-align: center; }
+.be-tor-box img { width: 112px; height: auto; }
+.be-tor-box h1 { margin: 0; font-family: Georgia, serif; color: var(--red-dark); }
+.be-tor-box p { margin: 0; }
+.be-tor-box .be-btn { width: 100%; }
+.be-start { position: fixed; right: 1rem; bottom: 1rem; z-index: 15; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+.be-aktiv .be-start { display: none; }

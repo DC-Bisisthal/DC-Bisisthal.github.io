@@ -1,5 +1,5 @@
 ---
-# Inhalt kommt aus _data/seite.yml
+# Inhalt kommt aus _data/seite.json
 ---
 {% assign s = site.data.seite %}<!DOCTYPE html>
 <html lang="de-CH">
@@ -14,6 +14,8 @@
   <meta property="og:image" content="assets/logo-400.png">
   <link rel="preload" as="image" href="assets/logo.webp" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="style.css">
+  <meta name="robots" content="noindex, nofollow">
+  <script>document.documentElement.classList.add('gesperrt')</script>
 </head>
 <body>
   <header class="topbar">
@@ -53,7 +55,7 @@
 {% endfor %}  </main>
 
   <footer>
-    <p>© <span id="year">{{ site.time | date: "%Y" }}</span> {{ s.fusszeile | default: s.titel }} · <a href="#bearbeiten" data-bearbeiten class="be-link">Bearbeiten</a></p>
+    <p>© <span id="year">{{ site.time | date: "%Y" }}</span> {{ s.fusszeile | default: s.titel }}</p>
   </footer>
   <dialog id="lightbox"><img alt=""><button type="button" aria-label="Schliessen">×</button></dialog>
   <script>document.getElementById('year').textContent = new Date().getFullYear();
