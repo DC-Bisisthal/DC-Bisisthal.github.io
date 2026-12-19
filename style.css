@@ -93,3 +93,8 @@ dialog#lightbox button { position: absolute; top: .4rem; right: .6rem; font-size
 .features { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.25rem; align-items: center; }
 .features .feature { margin: 0; }
 @media (min-width: 800px) { .features { grid-template-columns: 2fr 3fr; } }
+.g-item.pos-mitte img { object-position: center; }
+.g-item.pos-unten img { object-position: center 80%; }
+.text p:first-child { margin-top: 0; }
+.text img { max-width: 100%; height: auto; border-radius: 8px; }
+nav { flex-wrap: wrap; justify-content: flex-end; }

@@ -1,0 +1,97 @@
+# Inhalt der Website. Wird am einfachsten über Pages CMS bearbeitet (siehe README.md).
+titel: DC Bisisthal
+untertitel: Bisisthal · Muotathal SZ
+fusszeile: DC Bisisthal
+
+abschnitte:
+  - typ: text
+    titel: Über uns
+    text: Hier steht bald, wer wir sind, seit wann es uns gibt und was uns verbindet.
+
+  - typ: anlaesse
+    titel: Anlässe
+    anlaesse:
+      - datum: Datum folgt
+        beschreibung: Nächster Anlass – Details folgen
+
+  - typ: galerie
+    titel: Galerie
+    grosses_bild: /media/gruppe.jpg
+    grosses_bild_beschreibung: Gruppenfoto
+    video: /media/video.mp4
+    video_vorschaubild: /media/video-poster.jpg
+    bilder:
+      - bild: /media/foto-01.jpg
+        beschreibung: Foto 1
+        ausschnitt: oben
+      - bild: /media/foto-02.jpg
+        beschreibung: Foto 2
+        ausschnitt: oben
+      - bild: /media/foto-03.jpg
+        beschreibung: Foto 3
+        ausschnitt: oben
+      - bild: /media/foto-04.jpg
+        beschreibung: Foto 4
+        ausschnitt: oben
+      - bild: /media/foto-05.jpg
+        beschreibung: Foto 5
+        ausschnitt: oben
+      - bild: /media/foto-06.jpg
+        beschreibung: Foto 6
+        ausschnitt: oben
+      - bild: /media/foto-07.jpg
+        beschreibung: Foto 7
+        ausschnitt: oben
+      - bild: /media/foto-08.jpg
+        beschreibung: Foto 8
+        ausschnitt: oben
+      - bild: /media/foto-09.jpg
+        beschreibung: Foto 9
+        ausschnitt: oben
+      - bild: /media/foto-10.jpg
+        beschreibung: Foto 10
+        ausschnitt: oben
+      - bild: /media/foto-11.jpg
+        beschreibung: Foto 11
+        ausschnitt: oben
+      - bild: /media/foto-12.jpg
+        beschreibung: Foto 12
+        ausschnitt: mitte
+      - bild: /media/foto-13.jpg
+        beschreibung: Foto 13
+        ausschnitt: oben
+      - bild: /media/foto-14.jpg
+        beschreibung: Foto 14
+        ausschnitt: oben
+      - bild: /media/foto-15.jpg
+        beschreibung: Foto 15
+        ausschnitt: oben
+      - bild: /media/foto-16.jpg
+        beschreibung: Foto 16
+        ausschnitt: oben
+      - bild: /media/foto-17.jpg
+        beschreibung: Foto 17
+        ausschnitt: oben
+      - bild: /media/foto-18.jpg
+        beschreibung: Foto 18
+        ausschnitt: oben
+      - bild: /media/foto-19.jpg
+        beschreibung: Foto 19
+        ausschnitt: mitte
+      - bild: /media/foto-20.jpg
+        beschreibung: Foto 20
+        ausschnitt: oben
+      - bild: /media/foto-21.jpg
+        beschreibung: Gil-Galad Kleber
+        ausschnitt: mitte
+      - bild: /media/foto-22.jpg
+        beschreibung: Foto 22
+        ausschnitt: mitte
+
+  - typ: text
+    titel: Kontakt
+    text: |-
+      DC Bisisthal  
+      Bisisthal, Muotathal SZ
+
+      [info@example.ch](mailto:info@example.ch)

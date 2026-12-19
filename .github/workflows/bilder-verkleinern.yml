@@ -1,0 +1,50 @@
+# Verkleinert neu hochgeladene Bilder automatisch, damit die Website schnell bleibt.
+# Bilder mit mehr als 2000 Pixel Kantenlänge werden auf 2000 Pixel verkleinert und komprimiert.
+name: Bilder verkleinern
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'media/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bilder-verkleinern
+  cancel-in-progress: false
+
+jobs:
+  verkleinern:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ImageMagick installieren
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+
+      - name: Grosse Bilder verkleinern
+        run: |
+          find media -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
+          while IFS= read -r -d '' f; do
+            groesse=$(stat -c %s "$f")
+            breite_hoehe=$(identify -format '%w %h' "$f[0]")
+            set -- $breite_hoehe
+            if [ "$1" -gt 2000 ] || [ "$2" -gt 2000 ] || [ "$groesse" -gt 1500000 ]; then
+              echo "Verkleinere $f ($1x$2, $groesse Bytes)"
+              mogrify -auto-orient -resize '2000x2000>' -strip -quality 82 "$f"
+            fi
+          done
+
+      - name: Änderungen speichern
+        run: |
+          if git diff --quiet; then
+            echo "Keine Bilder zu verkleinern."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898208+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Bilder automatisch verkleinert"
+          git push
