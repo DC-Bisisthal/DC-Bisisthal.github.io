@@ -66,48 +66,32 @@
   }
 
   // ---------- Anmelden ----------
-  async function anmelden(passwortAusLink) {
-    const gemerkt = localStorage.getItem('be-token');
-    if (gemerkt) { token = gemerkt; return true; }
-    const r = await fetch('/zugang.json', { cache: 'no-store' });
-    if (r.status === 404) return einrichten();
-    const zugang = await r.json();
-    let pw = passwortAusLink;
-    for (let versuch = 0; versuch < 5; versuch++) {
-      if (!pw) {
-        const feld = h('input', { type: 'password', class: 'be-feld', autocomplete: 'current-password', required: true });
-        const fehler = versuch ? h('p', { class: 'be-fehler' }, 'Passwort falsch. Bitte nochmals versuchen.') : null;
-        const ok = await dialog('Website bearbeiten', [fehler, h('label', {}, 'Passwort', feld)], 'Anmelden');
-        if (!ok) return false;
-        pw = feld.value;
-      }
-      meldung('Anmelden …');
-      try { token = await entschluesseln(zugang, pw); break; } catch { pw = null; }
-    }
-    meldung('');
-    if (!token) return false;
-    localStorage.setItem('be-token', token);
-    localStorage.setItem('be-pw', pw);
-    return true;
+  async function anmelden() {
+    token = localStorage.getItem('be-token');
+    if (token) return true;
+    location.reload(); // zurück zur Anmeldung
+    return false;
   }
 
   async function einrichten(grund) {
     const t = h('input', { class: 'be-feld', required: true, autocomplete: 'off', placeholder: 'github_pat_…' });
-    const p1 = h('input', { type: 'password', class: 'be-feld', required: true, minlength: 10, autocomplete: 'new-password' });
+    const u1 = h('input', { class: 'be-feld', required: true, autocomplete: 'username', autocapitalize: 'off' });
+    const p1 = h('input', { type: 'password', class: 'be-feld', required: true, minlength: 6, autocomplete: 'new-password' });
     const ok = await dialog('Bearbeiten einrichten', [
       grund && h('p', { class: 'be-fehler' }, grund),
-      h('p', {}, 'Einmalig: Füge einen GitHub-Zugangsschlüssel (Fine-grained Token mit «Contents: Read and write» nur für dieses Repository) ein und wähle ein Bearbeiten-Passwort mit mindestens 10 Zeichen.'),
-      h('label', {}, 'GitHub-Token', t), h('label', {}, 'Neues Bearbeiten-Passwort', p1)], 'Einrichten');
+      h('p', {}, 'Einmalig: Füge einen GitHub-Zugangsschlüssel (Fine-grained Token mit «Contents: Read and write» nur für dieses Repository) ein und lege Benutzername und Passwort für die Mitglieder fest.'),
+      h('label', {}, 'GitHub-Token', t), h('label', {}, 'Benutzername', u1), h('label', {}, 'Passwort', p1)], 'Einrichten');
     if (!ok) return false;
     token = t.value.trim();
     meldung('Einrichten …');
     try {
       await gh('');
-      const z = await verschluesseln(token, p1.value);
+      const geheim = zugangsdaten(u1.value, p1.value);
+      const z = await verschluesseln(token, geheim);
       let sha;
       try { sha = (await gh('/contents/zugang.json?ref=' + BRANCH)).sha; } catch { /* noch nicht vorhanden */ }
       await gh('/contents/zugang.json', { method: 'PUT', body: JSON.stringify({ message: 'Bearbeiten-Zugang eingerichtet', content: utf8b64(JSON.stringify(z, null, 2) + '\n'), branch: BRANCH, sha }) });
-      localStorage.setItem('be-token', token); localStorage.setItem('be-pw', p1.value);
+      localStorage.setItem('be-token', token); localStorage.setItem('be-pw', geheim);
       meldung('');
       return true;
     } catch (e) { token = null; meldung('Einrichten fehlgeschlagen: ' + e.message, 'fehler'); return false; }
@@ -314,6 +298,7 @@
   }
 
   // ---------- Passwort-Sperre für die ganze Seite ----------
+  const zugangsdaten = (benutzer, passwort) => benutzer.trim().toLowerCase() + ':' + passwort;
   function freigeben() {
     document.querySelector('.be-tor')?.remove();
     document.documentElement.classList.remove('gesperrt');
@@ -332,24 +317,25 @@
     };
     if (zugang && passwortAusLink && await pruefen(passwortAusLink)) return freigeben();
 
+    const name = h('input', { class: 'be-feld', autocomplete: 'username', autocapitalize: 'off', required: true, placeholder: 'Benutzername' });
     const feld = h('input', { type: 'password', class: 'be-feld', autocomplete: 'current-password', required: true, placeholder: 'Passwort' });
-    const fehler = h('p', { class: 'be-fehler', hidden: true }, 'Passwort falsch.');
+    const fehler = h('p', { class: 'be-fehler', hidden: true }, 'Benutzername oder Passwort falsch.');
     const knopf = h('button', { type: 'submit', class: 'be-btn be-primaer' }, zugang ? 'Eintreten' : 'Einrichten');
     const form = h('form', { class: 'be-tor-box', onsubmit: async e => {
       e.preventDefault();
       if (!zugang) { if (await einrichten()) freigeben(); return; }
       knopf.disabled = true; fehler.hidden = true;
-      const ok = await pruefen(feld.value);
+      const ok = await pruefen(zugangsdaten(name.value, feld.value));
       knopf.disabled = false;
       if (ok) freigeben(); else { fehler.hidden = false; feld.select(); }
     } },
       h('img', { src: 'assets/logo.webp', alt: '', width: 112, height: 157 }),
       h('h1', {}, document.title),
-      zugang ? [h('p', {}, 'Bitte Passwort eingeben.'), feld, fehler]
+      zugang ? [h('p', {}, 'Bitte anmelden.'), name, feld, fehler]
              : h('p', {}, 'Die Seite ist noch nicht eingerichtet. Beim ersten Mal braucht es einen GitHub-Token und ein neues Passwort.'),
       knopf);
     document.body.append(h('div', { class: 'be-tor' }, form));
-    if (zugang) feld.focus();
+    if (zugang) name.focus();
   }
 
   const m = location.hash.match(/^#bearbeiten(?:=(.*))?$/);
