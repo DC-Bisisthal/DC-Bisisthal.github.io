@@ -7,7 +7,7 @@ content:
   - name: seite
     label: Website
     type: file
-    path: _data/seite.yml
+    path: _data/seite.json
     fields:
       - name: titel
         label: Titel (gross oben)

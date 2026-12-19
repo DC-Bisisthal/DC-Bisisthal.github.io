@@ -12,12 +12,13 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <meta property="og:title" content="DC Bisisthal">
   <meta property="og:image" content="assets/logo-400.png">
+  <link rel="preload" as="image" href="assets/logo.webp" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#top">
-      <img src="assets/logo-400.png" alt="" width="36" height="50">
+      <img src="assets/logo-klein.webp" alt="" width="29" height="40">
       <span>{{ s.titel }}</span>
     </a>
     <nav>
@@ -28,7 +29,7 @@
   <main id="top">
     <section class="hero">
       <div class="rays" aria-hidden="true"></div>
-      <img class="crest" src="assets/logo.png" alt="Wappen des DC Bisisthal: goldener Luchs auf hellem Grund unter den Buchstaben DCB" width="643" height="900">
+      <img class="crest" src="assets/logo.webp" fetchpriority="high" decoding="async" alt="Wappen des DC Bisisthal: goldener Luchs auf hellem Grund unter den Buchstaben DCB" width="643" height="900">
       <h1>{{ s.titel }}</h1>
       {% if s.untertitel %}<p class="lead">{{ s.untertitel }}</p>{% endif %}
     </section>
@@ -41,18 +42,18 @@
 {% for e in a.anlaesse %}          <li><span class="date">{{ e.datum }}</span><span>{{ e.beschreibung }}</span></li>
 {% endfor %}        </ul>
 {% endif %}{% if a.typ == 'galerie' %}{% if a.grosses_bild or a.video %}        <div class="features">
-{% if a.grosses_bild %}          <figure class="feature"><img src="{{ a.grosses_bild }}" alt="{{ a.grosses_bild_beschreibung }}" loading="lazy"></figure>
+{% if a.grosses_bild %}          <figure class="feature"><img src="{{ a.grosses_bild }}" alt="{{ a.grosses_bild_beschreibung }}" loading="lazy" decoding="async"></figure>
 {% endif %}{% if a.video %}          <figure class="feature"><video controls preload="none" playsinline{% if a.video_vorschaubild %} poster="{{ a.video_vorschaubild }}"{% endif %}><source src="{{ a.video }}"></video></figure>
 {% endif %}        </div>
 {% endif %}{% endif %}{% if a.bilder.size > 0 %}        <div class="gallery">
-{% for b in a.bilder %}{% if b.bild %}          <a href="{{ b.bild }}" class="g-item{% if b.ausschnitt and b.ausschnitt != 'oben' %} pos-{{ b.ausschnitt }}{% endif %}"><img src="{{ b.bild }}" alt="{{ b.beschreibung | default: 'Foto' }}" loading="lazy"></a>
+{% for b in a.bilder %}{% if b.bild %}          <a href="{{ b.bild }}" class="g-item{% if b.ausschnitt and b.ausschnitt != 'oben' %} pos-{{ b.ausschnitt }}{% endif %}">{% assign name = b.bild | split: "/" | last | split: "." | first %}<img src="/media/klein/{{ name }}.webp" alt="{{ b.beschreibung | default: 'Foto' }}" loading="lazy" decoding="async" width="375" height="500" onerror="this.onerror=null;this.src='{{ b.bild }}'"></a>
 {% endif %}{% endfor %}        </div>
 {% endif %}      </div>
     </section>
 {% endfor %}  </main>
 
   <footer>
-    <p>© <span id="year">{{ site.time | date: "%Y" }}</span> {{ s.fusszeile | default: s.titel }}</p>
+    <p>© <span id="year">{{ site.time | date: "%Y" }}</span> {{ s.fusszeile | default: s.titel }} · <a href="#bearbeiten" data-bearbeiten class="be-link">Bearbeiten</a></p>
   </footer>
   <dialog id="lightbox"><img alt=""><button type="button" aria-label="Schliessen">×</button></dialog>
   <script>document.getElementById('year').textContent = new Date().getFullYear();
@@ -62,5 +63,6 @@
     }));
     lb.addEventListener('click', () => lb.close());
   </script>
+  <script src="bearbeiten.js" defer></script>
 </body>
 </html>

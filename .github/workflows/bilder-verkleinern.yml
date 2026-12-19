@@ -1,5 +1,6 @@
 # Verkleinert neu hochgeladene Bilder automatisch, damit die Website schnell bleibt.
 # Bilder mit mehr als 2000 Pixel Kantenlänge werden auf 2000 Pixel verkleinert und komprimiert.
+# Ausserdem entsteht für jedes Bild eine kleine Vorschau in media/klein/ (für die Galerie).
 name: Bilder verkleinern
 
 on:
@@ -7,6 +8,7 @@ on:
     branches: [main]
     paths:
       - 'media/**'
+      - '!media/klein/**'
   workflow_dispatch:
 
 permissions:
@@ -23,11 +25,11 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: ImageMagick installieren
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick webp
 
       - name: Grosse Bilder verkleinern
         run: |
-          find media -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
+          find media -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
           while IFS= read -r -d '' f; do
             groesse=$(stat -c %s "$f")
             breite_hoehe=$(identify -format '%w %h' "$f[0]")
@@ -38,13 +40,27 @@ jobs:
             fi
           done
 
+      - name: Vorschaubilder erzeugen
+        run: |
+          mkdir -p media/klein
+          find media -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
+          while IFS= read -r -d '' f; do
+            name=$(basename "$f"); name=${name%%.*}
+            ziel="media/klein/$name.webp"
+            if [ ! -f "$ziel" ]; then
+              echo "Vorschau für $f"
+              convert "$f[0]" -auto-orient -resize '500x500>' -strip -quality 75 "$ziel"
+            fi
+          done
+
       - name: Änderungen speichern
         run: |
-          if git diff --quiet; then
+          git add -A media
+          if git diff --cached --quiet; then
             echo "Keine Bilder zu verkleinern."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898208+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Bilder automatisch verkleinert"
+          git commit -m "Bilder automatisch verkleinert"
           git push
