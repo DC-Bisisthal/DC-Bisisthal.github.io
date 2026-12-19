@@ -1,9 +1,12 @@
-<!DOCTYPE html>
+---
+# Inhalt kommt aus _data/seite.yml
+---
+{% assign s = site.data.seite %}<!DOCTYPE html>
 <html lang="de-CH">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DC Bisisthal</title>
+  <title>{{ s.titel }}</title>
   <meta name="description" content="DC Bisisthal – Bisisthal, Muotathal SZ">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -15,91 +18,41 @@
   <header class="topbar">
     <a class="brand" href="#top">
       <img src="assets/logo-400.png" alt="" width="36" height="50">
-      <span>DC Bisisthal</span>
+      <span>{{ s.titel }}</span>
     </a>
     <nav>
-      <a href="#ueber-uns">Über uns</a>
-      <a href="#anlaesse">Anlässe</a>
-      <a href="#galerie">Galerie</a>
-      <a href="#kontakt">Kontakt</a>
-    </nav>
+{% for a in s.abschnitte %}      <a href="#{{ a.titel | slugify: 'latin' }}">{{ a.titel }}</a>
+{% endfor %}    </nav>
   </header>
 
   <main id="top">
     <section class="hero">
       <div class="rays" aria-hidden="true"></div>
       <img class="crest" src="assets/logo.png" alt="Wappen des DC Bisisthal: goldener Luchs auf hellem Grund unter den Buchstaben DCB" width="643" height="900">
-      <h1>DC Bisisthal</h1>
-      <p class="lead">Bisisthal · Muotathal SZ</p>
+      <h1>{{ s.titel }}</h1>
+      {% if s.untertitel %}<p class="lead">{{ s.untertitel }}</p>{% endif %}
     </section>
-
-    <section id="ueber-uns" class="band">
-      <div class="wrap">
-        <h2>Über uns</h2>
-        <p>Hier steht bald, wer wir sind, seit wann es uns gibt und was uns verbindet.</p>
-      </div>
+{% for a in s.abschnitte %}{% assign rest = forloop.index0 | modulo: 2 %}
+    <section id="{{ a.titel | slugify: 'latin' }}" class="band{% if rest == 1 %} alt{% endif %}">
+      <div class="wrap{% if a.typ == 'galerie' %} wide{% endif %}">
+        <h2>{{ a.titel }}</h2>
+{% if a.text %}        <div class="text">{{ a.text | markdownify }}</div>
+{% endif %}{% if a.typ == 'anlaesse' %}        <ul class="events">
+{% for e in a.anlaesse %}          <li><span class="date">{{ e.datum }}</span><span>{{ e.beschreibung }}</span></li>
+{% endfor %}        </ul>
+{% endif %}{% if a.typ == 'galerie' %}{% if a.grosses_bild or a.video %}        <div class="features">
+{% if a.grosses_bild %}          <figure class="feature"><img src="{{ a.grosses_bild }}" alt="{{ a.grosses_bild_beschreibung }}" loading="lazy"></figure>
+{% endif %}{% if a.video %}          <figure class="feature"><video controls preload="none" playsinline{% if a.video_vorschaubild %} poster="{{ a.video_vorschaubild }}"{% endif %}><source src="{{ a.video }}"></video></figure>
+{% endif %}        </div>
+{% endif %}{% endif %}{% if a.bilder.size > 0 %}        <div class="gallery">
+{% for b in a.bilder %}{% if b.bild %}          <a href="{{ b.bild }}" class="g-item{% if b.ausschnitt and b.ausschnitt != 'oben' %} pos-{{ b.ausschnitt }}{% endif %}"><img src="{{ b.bild }}" alt="{{ b.beschreibung | default: 'Foto' }}" loading="lazy"></a>
+{% endif %}{% endfor %}        </div>
+{% endif %}      </div>
     </section>
-
-    <section id="anlaesse" class="band alt">
-      <div class="wrap">
-        <h2>Anlässe</h2>
-        <ul class="events">
-          <li><span class="date">Datum folgt</span><span>Nächster Anlass – Details folgen</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <section id="galerie" class="band">
-      <div class="wrap wide">
-        <h2>Galerie</h2>
-        <div class="features">
-        <figure class="feature">
-          <img src="media/gruppe.jpg" alt="Gruppenfoto" loading="lazy">
-        </figure>
-        <figure class="feature">
-          <video controls preload="none" playsinline poster="media/video-poster.jpg">
-            <source src="media/video.mp4" type="video/mp4">
-          </video>
-        </figure>
-        </div>
-        <div class="gallery">
-          <a href="media/foto-01.jpg" class="g-item"><img src="media/foto-01.jpg" alt="Foto 1" loading="lazy"></a>
-          <a href="media/foto-02.jpg" class="g-item"><img src="media/foto-02.jpg" alt="Foto 2" loading="lazy"></a>
-          <a href="media/foto-03.jpg" class="g-item"><img src="media/foto-03.jpg" alt="Foto 3" loading="lazy"></a>
-          <a href="media/foto-04.jpg" class="g-item"><img src="media/foto-04.jpg" alt="Foto 4" loading="lazy"></a>
-          <a href="media/foto-05.jpg" class="g-item"><img src="media/foto-05.jpg" alt="Foto 5" loading="lazy"></a>
-          <a href="media/foto-06.jpg" class="g-item"><img src="media/foto-06.jpg" alt="Foto 6" loading="lazy"></a>
-          <a href="media/foto-07.jpg" class="g-item"><img src="media/foto-07.jpg" alt="Foto 7" loading="lazy"></a>
-          <a href="media/foto-08.jpg" class="g-item"><img src="media/foto-08.jpg" alt="Foto 8" loading="lazy"></a>
-          <a href="media/foto-09.jpg" class="g-item"><img src="media/foto-09.jpg" alt="Foto 9" loading="lazy"></a>
-          <a href="media/foto-10.jpg" class="g-item"><img src="media/foto-10.jpg" alt="Foto 10" loading="lazy"></a>
-          <a href="media/foto-11.jpg" class="g-item"><img src="media/foto-11.jpg" alt="Foto 11" loading="lazy"></a>
-          <a href="media/foto-12.jpg" class="g-item"><img style="object-position:center" src="media/foto-12.jpg" alt="Foto 12" loading="lazy"></a>
-          <a href="media/foto-13.jpg" class="g-item"><img src="media/foto-13.jpg" alt="Foto 13" loading="lazy"></a>
-          <a href="media/foto-14.jpg" class="g-item"><img src="media/foto-14.jpg" alt="Foto 14" loading="lazy"></a>
-          <a href="media/foto-15.jpg" class="g-item"><img src="media/foto-15.jpg" alt="Foto 15" loading="lazy"></a>
-          <a href="media/foto-16.jpg" class="g-item"><img src="media/foto-16.jpg" alt="Foto 16" loading="lazy"></a>
-          <a href="media/foto-17.jpg" class="g-item"><img src="media/foto-17.jpg" alt="Foto 17" loading="lazy"></a>
-          <a href="media/foto-18.jpg" class="g-item"><img src="media/foto-18.jpg" alt="Foto 18" loading="lazy"></a>
-          <a href="media/foto-19.jpg" class="g-item"><img style="object-position:center" src="media/foto-19.jpg" alt="Foto 19" loading="lazy"></a>
-          <a href="media/foto-20.jpg" class="g-item"><img src="media/foto-20.jpg" alt="Foto 20" loading="lazy"></a>
-          <a href="media/foto-21.jpg" class="g-item"><img style="object-position:center" src="media/foto-21.jpg" alt="Gil-Galad Kleber" loading="lazy"></a>
-          <a href="media/foto-22.jpg" class="g-item"><img style="object-position:center 55%" src="media/foto-22.jpg" alt="Foto 22" loading="lazy"></a>
-        </div>
-      </div>
-    </section>
-
-    <section id="kontakt" class="band alt">
-      <div class="wrap">
-        <h2>Kontakt</h2>
-        <p>DC Bisisthal<br>Bisisthal, Muotathal SZ</p>
-        <p><a href="mailto:info@example.ch">info@example.ch</a></p>
-      </div>
-    </section>
-  </main>
+{% endfor %}  </main>
 
   <footer>
-    <p>© <span id="year">2026</span> DC Bisisthal</p>
+    <p>© <span id="year">{{ site.time | date: "%Y" }}</span> {{ s.fusszeile | default: s.titel }}</p>
   </footer>
   <dialog id="lightbox"><img alt=""><button type="button" aria-label="Schliessen">×</button></dialog>
   <script>document.getElementById('year').textContent = new Date().getFullYear();

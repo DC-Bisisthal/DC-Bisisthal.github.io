@@ -1,0 +1,132 @@
+# Konfiguration für Pages CMS (https://pagescms.org)
+media:
+  input: media
+  output: /media
+
+content:
+  - name: seite
+    label: Website
+    type: file
+    path: _data/seite.yml
+    fields:
+      - name: titel
+        label: Titel (gross oben)
+        type: string
+        required: true
+      - name: untertitel
+        label: Untertitel
+        type: string
+      - name: abschnitte
+        label: Abschnitte
+        description: Abschnitte hinzufügen, löschen oder mit Ziehen umsortieren. Jeder Abschnitt erscheint auch im Menü.
+        type: block
+        blockKey: typ
+        list: true
+        blocks:
+          - name: text
+            label: Text mit Bildern
+            fields:
+              - name: titel
+                label: Titel
+                type: string
+                required: true
+              - name: text
+                label: Text
+                type: rich-text
+                options:
+                  maxsize: 20MB
+                  rename: safe
+                  extensions: [jpg, jpeg, png, webp, gif]
+              - name: bilder
+                label: Bilder (optional)
+                type: object
+                list: true
+                fields:
+                  - name: bild
+                    label: Bild
+                    type: image
+                    options:
+                      maxsize: 20MB
+                      rename: safe
+                      extensions: [jpg, jpeg, png, webp, gif]
+                  - name: beschreibung
+                    label: Beschreibung
+                    type: string
+          - name: anlaesse
+            label: Anlässe
+            fields:
+              - name: titel
+                label: Titel
+                type: string
+                required: true
+              - name: anlaesse
+                label: Anlässe
+                type: object
+                list: true
+                fields:
+                  - name: datum
+                    label: Datum
+                    type: string
+                  - name: beschreibung
+                    label: Beschreibung
+                    type: string
+          - name: galerie
+            label: Galerie
+            fields:
+              - name: titel
+                label: Titel
+                type: string
+                required: true
+              - name: text
+                label: Text (optional)
+                type: rich-text
+              - name: grosses_bild
+                label: Grosses Bild (optional)
+                type: image
+                options:
+                  maxsize: 20MB
+                  rename: safe
+                  extensions: [jpg, jpeg, png, webp, gif]
+              - name: grosses_bild_beschreibung
+                label: Beschreibung grosses Bild
+                type: string
+              - name: video
+                label: Video (optional, MP4)
+                type: file
+                options:
+                  extensions: [mp4, mov, webm]
+                  maxsize: 50MB
+              - name: video_vorschaubild
+                label: Vorschaubild für das Video
+                type: image
+              - name: bilder
+                label: Bilder
+                type: object
+                list: true
+                fields:
+                  - name: bild
+                    label: Bild
+                    type: image
+                    required: true
+                    options:
+                      maxsize: 20MB
+                      rename: safe
+                      extensions: [jpg, jpeg, png, webp, gif]
+                  - name: beschreibung
+                    label: Beschreibung
+                    type: string
+                  - name: ausschnitt
+                    label: Bildausschnitt in der Vorschau
+                    type: select
+                    default: oben
+                    options:
+                      values:
+                        - value: oben
+                          label: Oben (Köpfe sichtbar)
+                        - value: mitte
+                          label: Mitte
+                        - value: unten
+                          label: Unten
+      - name: fusszeile
+        label: Name in der Fusszeile
+        type: string

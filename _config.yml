@@ -1,0 +1,4 @@
+title: DC Bisisthal
+markdown: kramdown
+exclude:
+  - README.md
