@@ -1,12 +1,13 @@
 {
-  "titel": "DC Bisisthal",
+  "titel": "DCB",
   "untertitel": "Bisisthal · Muotathal SZ",
   "fusszeile": "DC Bisisthal",
   "abschnitte": [
     {
       "typ": "text",
       "titel": "Über uns",
-      "text": "Hier steht bald, wer wir sind, seit wann es uns gibt und was uns verbindet."
+      "text": "Hier steht bald, wer wir sind, seit wann es uns gibt und was uns verbindet.",
+      "bilder": []
     },
     {
       "typ": "anlaesse",
@@ -16,7 +17,8 @@
           "datum": "Datum folgt",
           "beschreibung": "Nächster Anlass – Details folgen"
         }
-      ]
+      ],
+      "bilder": []
     },
     {
       "typ": "galerie",
@@ -141,7 +143,8 @@
     {
       "typ": "text",
       "titel": "Kontakt",
-      "text": "DC Bisisthal  \nBisisthal, Muotathal SZ\n\n[info@example.ch](mailto:info@example.ch)"
+      "text": "DC Bisisthal  \nBisisthal, Muotathal SZ\n\n[info@example.ch](mailto:info@example.ch)",
+      "bilder": []
     }
   ]
 }
