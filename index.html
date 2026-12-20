@@ -1,8 +1,8 @@
 ---
-# Inhalt kommt aus _data/seite.json
+# Inhalt kommt aus _data/seite.json, die Seite wird von seite.js aufgebaut
 ---
 {% assign s = site.data.seite %}<!DOCTYPE html>
-<html lang="de-CH">
+<html lang="de-CH" data-version="{{ site.time | date: '%s' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,58 +13,26 @@
   <meta property="og:title" content="DC Bisisthal">
   <meta property="og:image" content="assets/logo-400.png">
   <link rel="preload" as="image" href="assets/logo.webp" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v={{ site.time | date: '%s' }}">
   <meta name="robots" content="noindex, nofollow">
   <script>document.documentElement.classList.add('gesperrt')</script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#top">
+    <a class="brand" href="#/">
       <img src="assets/logo-klein.webp" alt="" width="29" height="40">
       <span>{{ s.titel }}</span>
     </a>
-    <nav>
-{% for a in s.abschnitte %}      <a href="#{{ a.titel | slugify: 'latin' }}">{{ a.titel }}</a>
-{% endfor %}    </nav>
+    <nav></nav>
   </header>
 
-  <main id="top">
-    <section class="hero">
-      <div class="rays" aria-hidden="true"></div>
-      <img class="crest" src="assets/logo.webp" fetchpriority="high" decoding="async" alt="Wappen des DC Bisisthal: goldener Luchs auf hellem Grund unter den Buchstaben DCB" width="643" height="900">
-      <h1>{{ s.titel }}</h1>
-      {% if s.untertitel %}<p class="lead">{{ s.untertitel }}</p>{% endif %}
-    </section>
-{% for a in s.abschnitte %}{% assign rest = forloop.index0 | modulo: 2 %}
-    <section id="{{ a.titel | slugify: 'latin' }}" class="band{% if rest == 1 %} alt{% endif %}">
-      <div class="wrap{% if a.typ == 'galerie' %} wide{% endif %}">
-        <h2>{{ a.titel }}</h2>
-{% if a.text %}        <div class="text">{{ a.text | markdownify }}</div>
-{% endif %}{% if a.typ == 'anlaesse' %}        <ul class="events">
-{% for e in a.anlaesse %}          <li><span class="date">{{ e.datum }}</span><span>{{ e.beschreibung }}</span></li>
-{% endfor %}        </ul>
-{% endif %}{% if a.typ == 'galerie' %}{% if a.grosses_bild or a.video %}        <div class="features">
-{% if a.grosses_bild %}          <figure class="feature"><img src="{{ a.grosses_bild }}" alt="{{ a.grosses_bild_beschreibung }}" loading="lazy" decoding="async"></figure>
-{% endif %}{% if a.video %}          <figure class="feature"><video controls preload="none" playsinline{% if a.video_vorschaubild %} poster="{{ a.video_vorschaubild }}"{% endif %}><source src="{{ a.video }}"></video></figure>
-{% endif %}        </div>
-{% endif %}{% endif %}{% if a.bilder.size > 0 %}        <div class="gallery">
-{% for b in a.bilder %}{% if b.bild %}          <a href="{{ b.bild }}" class="g-item{% if b.ausschnitt and b.ausschnitt != 'oben' %} pos-{{ b.ausschnitt }}{% endif %}">{% assign name = b.bild | split: "/" | last | split: "." | first %}<img src="/media/klein/{{ name }}.webp" alt="{{ b.beschreibung | default: 'Foto' }}" loading="lazy" decoding="async" width="375" height="500" onerror="this.onerror=null;this.src='{{ b.bild }}'"></a>
-{% endif %}{% endfor %}        </div>
-{% endif %}      </div>
-    </section>
-{% endfor %}  </main>
+  <main id="top"></main>
 
   <footer>
-    <p>© <span id="year">{{ site.time | date: "%Y" }}</span> {{ s.fusszeile | default: s.titel }}</p>
+    <p></p>
   </footer>
   <dialog id="lightbox"><img alt=""><button type="button" aria-label="Schliessen">×</button></dialog>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();
-    const lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img');
-    document.querySelectorAll('.g-item, .feature > img').forEach(el => el.addEventListener('click', e => {
-      e.preventDefault(); lbImg.src = el.getAttribute('href') || el.src; lb.showModal();
-    }));
-    lb.addEventListener('click', () => lb.close());
-  </script>
-  <script src="bearbeiten.js" defer></script>
+  <script id="seite-daten" type="application/json">{{ site.data.seite | jsonify | replace: "</", "<\/" }}</script>
+  <script src="seite.js?v={{ site.time | date: '%s' }}"></script>
 </body>
 </html>

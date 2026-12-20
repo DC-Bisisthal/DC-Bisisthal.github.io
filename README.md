@@ -5,17 +5,13 @@ Website des DC Bisisthal: https://dc-bisisthal.github.io
 Veröffentlicht mit GitHub Pages aus dem Branch `main`. GitHub Pages baut die Seite mit Jekyll:
 `index.html` ist die Vorlage, der ganze Inhalt (Texte, Abschnitte, Bilder) steht in `_data/seite.yml`.
 
-## Website bearbeiten (ohne Programmieren)
+## Website bearbeiten
 
-1. Auf https://app.pagescms.org gehen und dieses Repository öffnen.
-2. Unter **Website** Titel, Abschnitte, Texte und Bilder ändern. Neue Abschnitte mit **Hinzufügen** erstellen
-   (Text mit Bildern, Anlässe oder Galerie), mit Ziehen umsortieren.
-3. Speichern. Nach etwa einer Minute ist die Änderung online.
+Die Seite ist mit Benutzername und Passwort geschützt. Nach der Anmeldung unten rechts auf **«✎ Bearbeiten»** tippen:
+Texte direkt antippen und ändern, Bilder ersetzen, Abschnitte einfügen, gestalten, verschieben und löschen,
+unter **«📄 Seiten»** Seiten und Unterseiten fürs Menü anlegen, unter **«🎨 Design»** Farben, Schrift und Titelbild wählen.
+**«Speichern»** schreibt die Änderungen direkt ins Repository, sie sind sofort für alle sichtbar.
 
-Neue Bilder landen im Ordner `media/`. Sehr grosse Fotos werden danach automatisch verkleinert
-(GitHub Action `Bilder verkleinern`).
-
-### Weitere Personen einladen
-
-Wer Schreibzugriff auf das Repository hat, kann in Pages CMS unter **Collaborators** weitere Personen per
-E-Mail einladen. Diese brauchen kein GitHub-Konto.
+Technisch: `seite.js` baut die Seite aus `_data/seite.json` auf, `bearbeiten.js` ist der Editor. Der GitHub-Token
+(Fine-grained, nur dieses Repository, «Contents: Read and write») liegt AES-verschlüsselt in `zugang.json`;
+der Schlüssel ergibt sich aus Benutzername und Passwort. Neue Bilder landen in `media/`, Vorschaubilder in `media/klein/`.
